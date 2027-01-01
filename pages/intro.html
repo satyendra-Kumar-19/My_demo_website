@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chasing the tech bubbles</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  body { background:#050914; color:#fff; min-height:100vh; }
+  svg { width:100%; height:auto; border-radius:16px; display:block; }
+  .limb { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .label { font:bold 15px Verdana, sans-serif; text-anchor:middle; dominant-baseline:central; }
+  #scene { box-shadow:0 0 30px #00e5ff55; }
+  .trace { fill:none; stroke:#12395a; stroke-width:2; }
+  .pulse { fill:none; stroke:#00e5ff; stroke-width:3; stroke-linecap:round; stroke-dasharray:6 94; animation:flow 1.8s linear infinite; filter:drop-shadow(0 0 4px #00e5ff); }
+  @keyframes flow { from { stroke-dashoffset:100 } to { stroke-dashoffset:0 } }
+  .ring { fill:none; stroke-dasharray:26 10 6 10; animation:spin 2.5s linear infinite; }
+  .orbit { animation:spin 1.4s linear infinite reverse; }
+  @keyframes spin { to { transform:rotate(360deg) } }
+  .paused * { animation-play-state:paused !important; }
+</style>
+</head>
+<body>
+<main class="container py-4 text-center">
+  <svg id="scene" viewBox="0 0 960 540" role="img" aria-label="A boy chases technology bubbles into a computer, then sits down">
+    <!-- electronic background -->
+    <rect width="960" height="540" fill="#071022"/>
+    <g id="circuit"></g>
+    <rect y="470" width="960" height="70" fill="#0b1a33"/>
+    <path d="M0 470H960" stroke="#00e5ff" stroke-width="3"/>
+    <path d="M0 495H960M0 525H960" stroke="#12395a"/>
+
+    <!-- chair -->
+    <g stroke="#8b5cf6" stroke-width="10" stroke-linecap="round">
+      <path d="M532 355V470M532 438H592M588 438V470"/>
+    </g>
+
+    <g id="boy">
+      <path id="backLeg" class="limb" stroke="#24344f" stroke-width="17"/>
+      <path id="backArm" class="limb" stroke="#c4553a" stroke-width="12"/>
+      <path id="bag" class="limb" stroke="#8b5cf6" stroke-width="28"/>
+      <path id="torso" class="limb" stroke="#ef6a48" stroke-width="34"/>
+      <path id="frontLeg" class="limb" stroke="#33486e" stroke-width="17"/>
+      <g id="head">
+        <circle r="25" fill="#f2bd93"/>
+        <path d="M-25 8C-36 -18 -24 -34 -8 -32C-6 -44 14 -46 20 -36C34 -40 40 -22 27 -13C16 -20 6 -16 -4 -19C-12 -14 -10 0 -16 4Z" fill="#2a1a12"/>
+        <path d="M-14 -27Q4 -40 25 -31" fill="none" stroke="#7a4a2c" stroke-width="3"/>
+        <circle cx="12" cy="-2" r="3" fill="#222"/>
+        <g fill="rgba(125,249,255,.25)" stroke="#111" stroke-width="2.5">
+          <rect x="4" y="-9" width="17" height="13" rx="4"/>
+          <rect x="24" y="-9" width="8" height="13" rx="3"/>
+          <path d="M21 -4H24M4 -4L-12 -1" fill="none"/>
+        </g>
+        <path d="M9 10Q16 15 21 9" fill="none" stroke="#8a3b2a" stroke-width="2.5"/>
+      </g>
+      <path id="frontArm" class="limb" stroke="#f2bd93" stroke-width="11"/>
+    </g>
+
+    <!-- table and computer -->
+    <path d="M625 382V470M885 382V470" stroke="#6e4526" stroke-width="14"/>
+    <rect x="610" y="370" width="295" height="14" rx="4" fill="#8a5a32"/>
+    <rect x="620" y="363" width="65" height="7" rx="3" fill="#333"/>
+    <rect x="745" y="340" width="20" height="30" fill="#555"/>
+    <rect x="670" y="235" width="170" height="110" rx="8" fill="#222"/>
+    <rect id="screen" x="678" y="243" width="154" height="94" fill="#0d1b2a"/>
+    <g id="installed"></g>
+    <text id="status" class="label" x="755" y="220" fill="#7df9ff"></text>
+
+    <g id="bubbles"></g>
+  </svg>
+
+  <div class="mt-3">
+    <button id="pause" class="btn btn-warning me-2">Pause</button>
+    <button id="replay" class="btn btn-light">Replay</button>
+  </div>
+</main>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const techs = [
+  ["HTML","#e34f26"], ["CSS","#1572b6"], ["JS","#f7df1e"],
+  ["BS","#7952b3"], ["AI","#00a67e"], ["ML","#ff6f91"],
+  ["DL","#d7263d"], ["PY","#3776ab"], ["☁","#4aa8ff"]
+];
+
+function make(tag, attrs, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  parent.appendChild(el);
+  return el;
+}
+
+function badge(parent, name, color, w, h) {
+  make("rect", {x:-w/2, y:-h/2, width:w, height:h, rx:6, fill:color}, parent);
+  const t = make("text", {class:"label", fill: name === "JS" ? "#000" : "#fff"}, parent);
+  t.textContent = name;
+}
+
+// Circuit traces with travelling pulses
+for (let i = 0; i < 14; i++) {
+  const left = i % 2 === 0, y = 25 + Math.floor(i / 2) * 65;
+  const bend = 130 + (i * 53) % 230, rise = i % 4 < 2 ? 30 : -30;
+  const end = bend + 90;
+  const X = v => left ? v : 960 - v;
+  const d = `M${X(0)} ${y}H${X(bend)}L${X(bend + 30)} ${y + rise}H${X(end)}`;
+  make("path", {class:"trace", d}, $("circuit"));
+  const pulse = make("path", {class:"pulse", d, pathLength:100}, $("circuit"));
+  pulse.style.animationDelay = `${-i * 0.37}s`;
+  make("circle", {cx:X(end), cy:y + rise, r:5, fill:"#071022", stroke:"#00e5ff", "stroke-width":2}, $("circuit"));
+}
+
+// Build the floating bubbles and the icons that appear on the screen
+const items = techs.map(([name, color], i) => {
+  const bubble = make("g", {}, $("bubbles"));
+  make("circle", {r:33, fill:"rgba(4,12,28,.92)", stroke:color, "stroke-width":1.5}, bubble);
+  make("circle", {class:"ring", r:39, stroke:"#00e5ff", "stroke-width":2}, bubble);
+  const orbit = make("g", {class:"orbit"}, bubble);
+  make("circle", {cx:39, r:4, fill:color}, orbit);
+  badge(bubble, name, color, 40, 24);
+
+  const icon = make("g", {transform:`translate(${705 + (i % 3) * 50},${260 + Math.floor(i / 3) * 30})`}, $("installed"));
+  badge(icon, name, color, 46, 25);
+  return { bubble, icon };
+});
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = v => Math.max(0, Math.min(1, v));
+const ease = t => t * t * (3 - 2 * t);
+const line = pts => "M" + pts.map(p => p.join(" ")).join("L");
+
+function drawBoy(t) {
+  const walk = clamp(t / 9);                 // walking in: 0 to 9 s
+  const sit = ease(clamp((t - 10.3) / 1.5)); // sitting down: 10.3 to 11.8 s
+  const x = lerp(lerp(-60, 520, walk), 560, sit);
+  const moving = t < 9;
+  const phase = x / 28;
+
+  // Each leg: thigh angle and knee bend
+  const legs = [0, Math.PI].map(offset => {
+    const thigh = moving ? Math.sin(phase + offset) * 0.5 : 0;
+    const bend = moving ? Math.max(0, Math.cos(phase + offset)) * 0.8 : 0;
+    return { thigh, shin: thigh - bend };
+  });
+  const standY = 470 - Math.max(...legs.map(l => 45 * Math.cos(l.thigh) + 45 * Math.cos(l.shin)));
+  const y = lerp(standY, 425, sit);
+
+  legs.forEach((l, i) => {
+    const thigh = lerp(l.thigh, Math.PI / 2, sit);
+    const shin = lerp(l.shin, 0, sit);
+    const knee = [x + 45 * Math.sin(thigh), y + 45 * Math.cos(thigh)];
+    const foot = [knee[0] + 45 * Math.sin(shin), knee[1] + 45 * Math.cos(shin)];
+    $(i ? "backLeg" : "frontLeg").setAttribute("d",
+      line([[x, y], knee, foot, [foot[0] + 12, foot[1]]]));
+  });
+
+  const shoulder = [x + (moving ? 10 : 4), y - 62];
+  $("torso").setAttribute("d", line([[x, y - 4], shoulder]));
+  $("bag").setAttribute("d", line([[x - 19, y - 24], [shoulder[0] - 21, shoulder[1] + 8]]));
+  $("head").setAttribute("transform", `translate(${shoulder[0] + 6},${shoulder[1] - 36})`);
+
+  ["frontArm", "backArm"].forEach((id, i) => {
+    // Reaching for bubbles while walking, typing while seated
+    const reach = [shoulder[0] + 55, shoulder[1] - 18 + Math.sin(phase + i * 3) * 18];
+    const tap = t > 11.8 ? Math.sin(t * 16 + i * Math.PI) * 4 : 0;
+    const keys = [648 + i * 12, 358 + tap];
+    const hand = [lerp(reach[0], keys[0], sit), lerp(reach[1], keys[1], sit)];
+    const elbow = [(shoulder[0] + hand[0]) / 2 - 5, (shoulder[1] + hand[1]) / 2 + 17];
+    $(id).setAttribute("d", line([shoulder, elbow, hand]));
+  });
+  return x;
+}
+
+function drawBubbles(t, boyX) {
+  let count = 0;
+  items.forEach(({ bubble, icon }, i) => {
+    const release = 3 + i * 0.75;              // when this bubble flies to the computer
+    const p = ease(clamp((t - release) / 1.2));
+    const fromX = boyX + 100 + (i % 3) * 68;
+    const fromY = 130 + (i % 4) * 48 + Math.sin(t * 3 + i) * 12;
+    const x = lerp(fromX, 755, p);
+    const y = lerp(fromY, 290, p) - Math.sin(p * Math.PI) * 70;
+    bubble.setAttribute("transform", `translate(${x},${y}) scale(${1 - 0.8 * p})`);
+    bubble.style.display = p < 1 ? "" : "none";
+    icon.style.display = p < 1 ? "none" : "";
+    if (p === 1) count++;
+  });
+  $("status").textContent =
+    t > 11.8 ? "Let’s start coding!" :
+    count ? `Installed ${count} of ${items.length}` : "";
+}
+
+let time = 0, last = null, paused = false;
+function frame(now) {
+  if (last !== null && !paused) time += Math.min((now - last) / 1000, 0.05) * 1.5; // speed: raise for faster
+  last = now;
+  drawBubbles(time, drawBoy(time));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+$("pause").onclick = e => {
+  paused = !paused;
+  $("scene").classList.toggle("paused", paused);
+  e.target.textContent = paused ? "Play" : "Pause";
+};
+$("replay").onclick = () => {
+  time = 0;
+  paused = false;
+  $("pause").textContent = "Pause";
+  $("scene").classList.remove("paused");
+};
+</script>
+</body>
+</html>

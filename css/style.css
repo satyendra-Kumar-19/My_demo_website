@@ -1,0 +1,107 @@
+/* Basic Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    background-color: rgb(255, 214, 163)
+}
+
+ header {
+    position: fixed;
+    top:0;
+    width: 100%;
+    background-color: blue;
+    z-index: 100;
+}
+.nav-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items:flex-end;
+    min-height: 75px;
+}
+/* Logo */
+.logo {
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    text-decoration: none;
+    padding-bottom: 10px;
+}
+#my {
+    font-size: 40px;
+    color:rgb(255, 0, 43);
+    text-shadow: 0 0 4px white;
+    text-shadow:inset 0 0 4px rgb(0, 0, 0);
+    font-family: "comic sans ms";
+}
+/* Navigation Links */
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    list-style: none;
+}
+.nav-links a {
+    color: white;
+    text-decoration: none;
+}
+
+/* Button */
+.nav-btn {
+    display: none;
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .nav-links {
+        width: 100%;
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+
+/* Home Container */
+.welcome {
+    padding-top: 80px;
+    height:50px;
+    width:600px;
+    padding-left: 100px;
+}
+
+.home-container {
+    padding-top: 60px;
+    padding-left: 40px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 500px;
+}
+.home-container >div {
+    border: 2px solid black;
+}
+
+/* Intro Video */
+#intro-video {
+    height:100%;
+    width:100%;
+    overflow: hidden;
+    overflow: hidden;
+}

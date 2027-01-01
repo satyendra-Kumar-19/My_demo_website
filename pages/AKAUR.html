@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ak aur Div</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background-color: red;
+            border-radius: 50%;
+            height: 200px;
+            width: 200px;
+            margin: 50px auto;
+            animation: move 10s linear infinite;
+        }
+        .cim {
+            animation :move 10s linear infinite;
+        }
+        @keyframes move {
+            0% {
+                transform: rotateY(0deg);
+                background-image: url("img1.png");
+            }
+
+            19% {
+                transform: rotateY(0deg);
+                background-image: url("img1.png");
+            }
+
+            24% {
+                transform: rotateY(180deg);
+                background-image: url("img2.png");
+            }
+            44% {
+                transform: rotateY(180deg);
+                background-image: url("img2.png");
+            }
+            49% {
+                transform: rotateY(360deg);
+                background-image: url("img1.png");
+            }
+            70% {
+                transform: rotateY(360deg);
+                background-image: url("img1.png");
+            }
+
+            75% {
+                transform: rotateY(180deg);
+                background-image: url("img2.png");
+            }
+            95% {
+                transform: rotateY(180deg);
+                background-image: url("img2.png");
+            }
+            100% {
+                transform: rotateY(0deg);
+                background-image: url("img1.png");
+            }
+        }
+        .fron {
+            position: relative;
+            border-radius: 50%;
+            height: 200px;
+            width: 200px;
+            background-color: yellow;
+        }
+        .back {
+            background-color: yellow;
+        }
+        .cim {
+            position: absolute;
+            top: 0;
+            border-radius: 50%;
+            height: 200px;
+            width: 200px;
+            background-image: url("img1.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            /* animation: move 3s linear infinite; */
+            /* animation-delay: 2s; */
+            /* backface-visibility: hidden; */
+        }
+        .strip {
+            top: 20px;
+            left: 20px;
+            position: absolute;
+            border-radius: 50%;
+            height: 160px;
+            width: 160px;
+            background-color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <div class="fron">
+            <div class="strip"></div>
+            <div class="cim"></div>
+        </div>
+    </div>
+
+</body>
+
+</html>

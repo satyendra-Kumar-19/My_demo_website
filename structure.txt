@@ -1,0 +1,22 @@
+MyWebsite/
+│
+├── index.html
+│
+├── css/
+│   ├── style.css
+│   ├── responsive.css
+│   └── reset.css
+│
+├── js/
+│   ├── script.js
+│   └── navbar.js
+│
+├── assets/
+│   ├── images/
+│   ├── icons/
+│   └── fonts/
+│
+└── pages/
+    ├── about.html
+    ├── services.html
+    └── contact.html
